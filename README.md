@@ -31,7 +31,7 @@ Booking DRF is a Django REST Framework backend for managing bookable resources a
 | Backend | Django 6.1 |
 | API | Django REST Framework 3.18 |
 | Authentication | Simple JWT 5.5 |
-| Development database | SQLite |
+| Database | PostgreSQL |
 
 ## Getting started
 
@@ -51,19 +51,30 @@ py -m venv .venv
 pip install -r requirements.txt
 ```
 
-### Configure the secret key
+### Configure environment variables
 
-Create a `.env` file in the project root. You can copy the example:
+Create a `.env` file in the project root:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Set `SECRET_KEY` in `.env` to a unique secret value. The application reads this setting at startup.
+Set the values in `.env` for your local setup:
+
+```dotenv
+SECRET_KEY=replace-with-a-unique-secret-key
+DB_NAME=booking_db
+DB_USER=booking_user
+DB_PASSWORD=your-database-password
+DB_HOST=localhost
+DB_PORT=5432
+```
+
+Create the PostgreSQL database and user first, then set their credentials above. The application reads these values at startup.
 
 ### Create database tables and run the server
 
-The bookings app does not currently include committed model migrations. Generate its initial migration before applying database migrations:
+The `bookings` app does not currently include committed model migrations. Generate its initial migration before applying database migrations:
 
 ```powershell
 python manage.py makemigrations bookings
@@ -153,7 +164,7 @@ Bookings default to the `pending` status. The API rejects an end time that is no
 - Capacity and price are not used to calculate or validate a booking total; `total_price` currently defaults to zero.
 - Refresh-token rotation is configured, but no refresh URL is currently exposed.
 - The repository's app test modules are placeholders; automated behavior tests have not been implemented yet.
-- The project settings are for development. Before deployment, configure production-safe `DEBUG`, `ALLOWED_HOSTS`, secret management, and a production database.
+- The project settings are for development. Before deployment, configure production-safe `DEBUG`, `ALLOWED_HOSTS`, and secret management.
 
 ## Development checks
 
