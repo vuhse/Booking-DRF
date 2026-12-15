@@ -1,6 +1,6 @@
-﻿import {createContext,useContext,useEffect,useState} from 'react'
+import {useEffect,useState} from 'react'
 import {authApi,getAccessToken,setAccessToken} from '../api/client'
-const C=createContext(null)
+import {AuthContext as C} from './auth-context'
 export function AuthProvider({children}){
  const [user,setUser]=useState(()=>{try{return JSON.parse(localStorage.getItem('booking_user'))}catch{return null}})
  // The short lived access token stays in memory; persisting refresh improves continuity but carries the usual XSS tradeoff.
@@ -11,6 +11,3 @@ export function AuthProvider({children}){
  const logout=async()=>{const refresh=localStorage.getItem('booking_refresh');try{if(getAccessToken())await authApi.logout(refresh)}finally{setAccessToken(null);localStorage.removeItem('booking_refresh');localStorage.removeItem('booking_user');setUser(null)}}
  return <C.Provider value={{user,login,register,logout}}>{children}</C.Provider>
 }
-export const useAuth=()=>useContext(C)
-
-

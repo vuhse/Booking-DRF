@@ -1,4 +1,4 @@
-﻿import {useEffect,useRef} from 'react'
+import {useEffect,useRef} from 'react'
 import {LoaderCircle,ArrowUpRight,Inbox} from 'lucide-react'
 import {Link} from 'react-router-dom'
 export function Button({children,loading=false,variant='primary',className='',...props}){return <button className={`button button--${variant} ${className}`} disabled={loading||props.disabled} {...props}>{loading?<LoaderCircle className="spin" size={17}/>:null}{children}</button>}

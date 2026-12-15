@@ -1,8 +1,8 @@
-﻿import {Link,useLocation,useNavigate} from 'react-router-dom'
+import {Link,useLocation,useNavigate} from 'react-router-dom'
 import {Menu,Sun,Moon,LogOut,CalendarDays,Compass,X} from 'lucide-react'
 import {useState} from 'react'
 import {S} from '../strings'
-import {useAuth} from '../context/AuthContext'
+import {useAuth} from '../context/useAuth'
 import {useTheme} from '../context/useTheme'
 export function Navbar(){
  const {user,logout}=useAuth(),[theme,toggle]=useTheme(),[open,setOpen]=useState(false),navigate=useNavigate(),location=useLocation()
