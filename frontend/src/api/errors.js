@@ -1,4 +1,4 @@
-﻿export function normalizeError(error) {
+export function normalizeError(error) {
   const status = error?.status, data = error?.data, fields = {}
   let message = error?.message || 'Не удалось связаться с сервером. Проверьте подключение.'
   if (data && typeof data === 'object') for (const [key, value] of Object.entries(data)) {
@@ -13,4 +13,3 @@
   if (Object.keys(fields).length && !data?.non_field_errors && !data?.detail && !data?.message) message = 'Проверьте поля формы.'
   return Object.assign(new Error(message), { status, fields, data })
 }
-
