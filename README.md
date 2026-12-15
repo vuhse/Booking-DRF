@@ -75,10 +75,7 @@ Create the PostgreSQL database and user first, then set their credentials above.
 
 ### Create database tables and run the server
 
-The `bookings` app does not currently include committed model migrations. Generate its initial migration before applying database migrations:
-
 ```powershell
-python manage.py makemigrations bookings
 python manage.py migrate
 python manage.py runserver
 ```
