@@ -58,7 +58,7 @@ class Booking(models.Model):
         ordering = ['-start']
         indexes = [models.Index(fields=['resource', 'start', 'end'])]
         constraints = [
-            models.CheckConstraint(check=Q(end__gt=F('start')), name='booking_end_after_start'),
+            models.CheckConstraint(condition=Q(end__gt=F('start')), name='booking_end_after_start'),
         ]
 
     def __str__(self):
