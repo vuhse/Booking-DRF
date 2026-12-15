@@ -22,6 +22,7 @@ Booking DRF is a Django REST Framework backend for managing bookable resources a
 - Create and update bookings; cancel a booking through a dedicated action
 - Keep regular users' bookings private; staff users can view all bookings
 - Reject reservations that overlap an active booking for the same resource
+- Browse the API through interactive Swagger UI and an OpenAPI schema
 - Paginated API list responses and request throttling
 
 ## Tech stack
@@ -83,6 +84,17 @@ python manage.py runserver
 ```
 
 The API server runs at `http://127.0.0.1:8000/`. Create an administrator account with `python manage.py createsuperuser` if needed.
+
+## API documentation
+
+The API schema is generated with `drf-spectacular` and is available at:
+
+| Format | URL |
+|---|---|
+| Swagger UI | `http://127.0.0.1:8000/api/docs/` |
+| OpenAPI schema | `http://127.0.0.1:8000/api/schema/` |
+
+Start the development server and open the Swagger UI URL to explore and try the available endpoints.
 
 ## API
 
