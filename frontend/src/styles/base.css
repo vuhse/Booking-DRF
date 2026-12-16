@@ -117,7 +117,7 @@ button:disabled {
   color: var(--text);
 }
 .button--danger {
-  background: #f8e9e7;
+  background: color-mix(in srgb, var(--danger) 13%, var(--surface));
   color: var(--danger);
 }
 .icon-button {
@@ -535,10 +535,10 @@ p {
   font-weight: 650;
 }
 .alert--error {
-  background: #fbeeed;
+  background: color-mix(in srgb, var(--danger) 11%, var(--surface));
   color: var(--danger);
   font-size: 13px;
-  border: 1px solid #f1d8d5;
+  border: 1px solid color-mix(in srgb, var(--danger) 25%, var(--surface));
 }
 .alert--error svg {
   width: 18px;
