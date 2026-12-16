@@ -41,6 +41,15 @@ function AuthForm({ mode }) {
       password: "",
     });
   const signup = mode === "register";
+  const updateValue = (key, value) => {
+    setValues((current) => ({ ...current, [key]: value }));
+    setErrors((current) => {
+      const next = { ...current };
+      delete next[key];
+      delete next.form;
+      return next;
+    });
+  };
   const submit = async (e) => {
     e.preventDefault();
     setErrors({});
@@ -83,7 +92,7 @@ function AuthForm({ mode }) {
                 <input
                   autoComplete="given-name"
                   value={values.first_name}
-                  onChange={(e) => setValues({ ...values, first_name: e.target.value })}
+                  onChange={(e) => updateValue("first_name", e.target.value)}
                   required
                 />
               </Field>
@@ -91,7 +100,7 @@ function AuthForm({ mode }) {
                 <input
                   autoComplete="family-name"
                   value={values.last_name}
-                  onChange={(e) => setValues({ ...values, last_name: e.target.value })}
+                  onChange={(e) => updateValue("last_name", e.target.value)}
                   required
                 />
               </Field>
@@ -102,7 +111,7 @@ function AuthForm({ mode }) {
               type="email"
               autoComplete="email"
               value={values.email}
-              onChange={(e) => setValues({ ...values, email: e.target.value })}
+              onChange={(e) => updateValue("email", e.target.value)}
               required
             />
           </Field>
@@ -113,7 +122,7 @@ function AuthForm({ mode }) {
                 autoComplete={signup ? "new-password" : "current-password"}
                 minLength={signup ? 8 : undefined}
                 value={values.password}
-                onChange={(e) => setValues({ ...values, password: e.target.value })}
+                onChange={(e) => updateValue("password", e.target.value)}
                 required
               />
               <button
