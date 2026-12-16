@@ -235,13 +235,14 @@ export function ResourcesPage() {
         </label>
       </section>
       {error ? (
-        <div className="error-panel">
+        <div className="error-panel" role="alert">
           <AlertCircle />
           <div>
             <b>Не удалось загрузить пространства</b>
             <p>{error}</p>
           </div>
           <button
+            type="button"
             onClick={() => {
               setRetryKey((key) => key + 1);
             }}
