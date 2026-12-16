@@ -160,13 +160,23 @@ export function ResourcesPage() {
     [error, setError] = useState(""),
     [retryKey, setRetryKey] = useState(0);
   useEffect(() => {
+    let active = true;
     setBusy(true);
     setError("");
     resourcesApi
       .list({ page, ...(query ? { search: query } : {}) })
-      .then(setData)
-      .catch((e) => setError(e.message))
-      .finally(() => setBusy(false));
+      .then((result) => {
+        if (active) setData(result);
+      })
+      .catch((e) => {
+        if (active) setError(e.message);
+      })
+      .finally(() => {
+        if (active) setBusy(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [query, page, retryKey]);
   useEffect(() => {
     const handleShortcut = (event) => {
