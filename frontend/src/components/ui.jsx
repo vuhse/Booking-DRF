@@ -107,11 +107,14 @@ export function Modal({
   const dialog = useRef(null);
   useEffect(() => {
     const previous = document.activeElement;
-    dialog.current?.querySelector("button")?.focus();
+    const focusable =
+      "button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex]:not([tabindex='-1'])";
+    const initialFocus = dialog.current?.querySelector(focusable);
+    (initialFocus || dialog.current)?.focus();
     const keydown = (e) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape" && !confirming) onClose();
       if (e.key === "Tab") {
-        const items = [...dialog.current.querySelectorAll("button:not(:disabled)")];
+        const items = [...dialog.current.querySelectorAll(focusable)];
         if (!items.length) return;
         const first = items[0],
           last = items.at(-1);
@@ -127,9 +130,9 @@ export function Modal({
     document.addEventListener("keydown", keydown);
     return () => {
       document.removeEventListener("keydown", keydown);
-      previous?.focus();
+      if (previous?.isConnected) previous.focus();
     };
-  }, [onClose]);
+  }, [onClose, confirming]);
   return (
     <div
       className="modal-backdrop"
@@ -142,6 +145,7 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
+        tabIndex="-1"
       >
         <h2 id="modal-title">{title}</h2>
         <div className="modal-body">{children}</div>
