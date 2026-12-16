@@ -1,4 +1,11 @@
-import { useEffect, useRef } from "react";
+import {
+  Children,
+  cloneElement,
+  isValidElement,
+  useEffect,
+  useId,
+  useRef,
+} from "react";
 import { LoaderCircle, ArrowUpRight, Inbox } from "lucide-react";
 import { Link } from "react-router-dom";
 export function Button({
@@ -20,18 +27,53 @@ export function Button({
     </button>
   );
 }
+function addFieldAttributes(children, attributes) {
+  return Children.map(children, (child) => {
+    if (!isValidElement(child)) return child;
+    if (["input", "select", "textarea"].includes(child.type)) {
+      const describedBy = [
+        child.props["aria-describedby"],
+        attributes["aria-describedby"],
+      ]
+        .filter(Boolean)
+        .join(" ");
+      return cloneElement(child, {
+        ...attributes,
+        id: child.props.id || attributes.id,
+        "aria-describedby": describedBy || undefined,
+      });
+    }
+    return child.props.children
+      ? cloneElement(child, {}, addFieldAttributes(child.props.children, attributes))
+      : child;
+  });
+}
 export function Field({ label, error, children, hint }) {
+  const id = useId();
+  const errorId = `${id}-error`;
+  const hintId = `${id}-hint`;
+  const describedBy = [error && errorId, hint && hintId].filter(Boolean).join(" ");
   return (
-    <label className="field">
-      <span className="field-label">{label}</span>
-      {children}
+    <div className="field">
+      <label className="field-label" htmlFor={id}>
+        {label}
+      </label>
+      {addFieldAttributes(children, {
+        id,
+        "aria-invalid": error ? "true" : undefined,
+        "aria-describedby": describedBy || undefined,
+      })}
       {error && (
-        <span className="field-error" role="alert">
+        <span className="field-error" id={errorId} role="alert">
           {error}
         </span>
       )}
-      {hint && <span className="field-hint">{hint}</span>}
-    </label>
+      {hint && (
+        <span className="field-hint" id={hintId}>
+          {hint}
+        </span>
+      )}
+    </div>
   );
 }
 export function EmptyState({ title, text, action, to = "/", onAction }) {
