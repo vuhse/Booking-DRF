@@ -72,6 +72,18 @@ Frontend checks:
 
 The frontend defaults VITE_API_URL to /api; see frontend/.env.example. In production, serve the frontend on the same origin as Django or configure the web server to proxy /api to Django.
 
+## Run the full stack with Docker Compose
+
+Install Docker Desktop and create the root .env file as described above. Set SECRET_KEY, DB_NAME, DB_USER, and DB_PASSWORD. Compose starts PostgreSQL, applies Django migrations, then starts the API and React/Vite frontend:
+
+    docker compose up --build
+
+Open the frontend at http://localhost:5173/. The API is available at http://localhost:8000/. Create an administrator in a second terminal:
+
+    docker compose exec backend python manage.py createsuperuser
+
+Then sign in to Django Admin at http://localhost:8000/admin/ and add resource types. PostgreSQL data is kept in the postgres_data volume. Both app containers use development servers; use production servers and settings for deployment.
+
 ## API documentation
 
 | Documentation | URL |

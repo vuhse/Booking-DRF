@@ -72,6 +72,18 @@ API будет доступно по адресу http://127.0.0.1:8000/.
 
 По умолчанию frontend использует VITE_API_URL=/api; настройка описана в frontend/.env.example. Для production разместите frontend на том же домене, что и Django, или настройте веб-сервер для проксирования /api в Django.
 
+## Запуск всего приложения через Docker Compose
+
+Установите Docker Desktop и создайте корневой файл .env по инструкции выше. Укажите SECRET_KEY, DB_NAME, DB_USER и DB_PASSWORD. Compose запустит PostgreSQL, применит миграции Django, а затем поднимет API и React/Vite frontend:
+
+    docker compose up --build
+
+Frontend будет доступен по адресу http://localhost:5173/, API — http://localhost:8000/. Создайте администратора в другом терминале:
+
+    docker compose exec backend python manage.py createsuperuser
+
+Затем войдите в Django Admin по адресу http://localhost:8000/admin/ и добавьте типы ресурсов. Данные PostgreSQL хранятся в томе postgres_data. В контейнерах используются серверы для разработки; для публикации настройте production-серверы и параметры.
+
 ## Документация API
 
 | Документация | Адрес |
