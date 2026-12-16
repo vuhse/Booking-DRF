@@ -84,6 +84,18 @@ Frontend будет доступен по адресу http://localhost:5173/, A
 
 Затем войдите в Django Admin по адресу http://localhost:8000/admin/ и добавьте типы ресурсов. Данные PostgreSQL хранятся в томе postgres_data. В контейнерах используются серверы для разработки; для публикации настройте production-серверы и параметры.
 
+### Запуск только контейнера Django
+
+Корневой Dockerfile можно использовать отдельно от Compose, подключив Django к PostgreSQL, запущенному вне Docker Compose. Создайте корневой файл .env и укажите имя хоста базы в DB_HOST. Если PostgreSQL запущен непосредственно на Windows-хосте, укажите host.docker.internal.
+
+Соберите образ backend, примените миграции и запустите API:
+
+    docker build -t booking-drf .
+    docker run --rm --env-file .env booking-drf python manage.py migrate
+    docker run --rm --env-file .env -p 8000:8000 booking-drf
+
+Так запускается только Django API. Frontend запускайте отдельно по инструкции с npm выше. Контейнер использует сервер Django для разработки; для публикации настройте production WSGI-сервер и параметры.
+
 ## Документация API
 
 | Документация | Адрес |

@@ -84,6 +84,18 @@ Open the frontend at http://localhost:5173/. The API is available at http://loca
 
 Then sign in to Django Admin at http://localhost:8000/admin/ and add resource types. PostgreSQL data is kept in the postgres_data volume. Both app containers use development servers; use production servers and settings for deployment.
 
+### Run only the Django container
+
+The root Dockerfile can also run Django against a PostgreSQL server managed outside Compose. Create the root .env file and set DB_HOST to the database hostname. For PostgreSQL running directly on the Windows host, use host.docker.internal.
+
+Build the backend image, apply migrations, and start the API:
+
+    docker build -t booking-drf .
+    docker run --rm --env-file .env booking-drf python manage.py migrate
+    docker run --rm --env-file .env -p 8000:8000 booking-drf
+
+This starts only the Django API. Start the frontend separately using the npm instructions above. The container runs Django's development server; use a production WSGI server and production settings for deployment.
+
 ## API documentation
 
 | Documentation | URL |
