@@ -9,27 +9,32 @@ import { Button, Field, EmptyState, Pagination, Badge, Modal } from "../componen
 export function MyBookingsPage() {
   const [data, setData] = useState(null),
     [page, setPage] = useState(1),
+    [reloadKey, setReloadKey] = useState(0),
     [filter, setFilter] = useState("all"),
     [busy, setBusy] = useState(true),
     [error, setError] = useState(""),
     [cancel, setCancel] = useState(null),
     toast = useToast(),
-    load = () => {
-      setBusy(true);
-      bookingsApi
-        .list({ page })
-        .then(setData)
-        .catch((e) => setError(e.message))
-        .finally(() => setBusy(false));
-    };
+    load = () => setReloadKey((key) => key + 1);
   useEffect(() => {
+    let active = true;
     setBusy(true);
+    setError("");
     bookingsApi
       .list({ page })
-      .then(setData)
-      .catch((e) => setError(e.message))
-      .finally(() => setBusy(false));
-  }, [page]);
+      .then((result) => {
+        if (active) setData(result);
+      })
+      .catch((e) => {
+        if (active) setError(e.message);
+      })
+      .finally(() => {
+        if (active) setBusy(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [page, reloadKey]);
   const confirm = async () => {
     try {
       await bookingsApi.cancel(cancel.id);
