@@ -265,6 +265,14 @@ export function ResourceFormPage() {
     <Field label={label} error={fieldErrors[key]}>
       <input
         type={type}
+        min={
+          type === "number"
+            ? key === "price_per_slot"
+              ? "0"
+              : "1"
+            : undefined
+        }
+        step={key === "price_per_slot" ? "0.01" : type === "number" ? "1" : undefined}
         value={values[key] ?? ""}
         onChange={(e) => setValues({ ...values, [key]: e.target.value })}
         required
