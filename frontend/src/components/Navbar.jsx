@@ -4,15 +4,27 @@ import { useEffect, useState } from "react";
 import { S } from "../strings";
 import { useAuth } from "../context/useAuth";
 import { useTheme } from "../context/useTheme";
+import { useToast } from "../context/useToast";
 export function Navbar() {
   const { user, logout } = useAuth(),
     [theme, toggle] = useTheme(),
     [open, setOpen] = useState(false),
     navigate = useNavigate(),
-    location = useLocation();
+    location = useLocation(),
+    toast = useToast(),
+    [logoutBusy, setLogoutBusy] = useState(false);
   const leave = async () => {
-    await logout();
-    navigate("/login");
+    if (logoutBusy) return;
+    setLogoutBusy(true);
+    try {
+      await logout();
+    } catch (error) {
+      toast.notify(error.message, "error");
+    } finally {
+      setOpen(false);
+      navigate("/login");
+      setLogoutBusy(false);
+    }
   };
   useEffect(() => {
     if (!open) return;
@@ -93,7 +105,12 @@ export function Navbar() {
                 <span className="avatar">{user.name?.[0]?.toUpperCase()}</span>
                 {user.name}
               </span>
-              <button className="button button--quiet nav-auth" onClick={leave}>
+              <button
+                className="button button--quiet nav-auth"
+                disabled={logoutBusy}
+                aria-busy={logoutBusy}
+                onClick={leave}
+              >
                 <LogOut size={16} />
                 {S.logout}
               </button>
