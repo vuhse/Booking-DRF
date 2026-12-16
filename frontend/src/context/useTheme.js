@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 export function useTheme() {
   const [theme, setTheme] = useState(
-    () =>
-      localStorage.getItem("booking_theme") ||
-      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
+    () => {
+      const saved = localStorage.getItem("booking_theme");
+      if (saved === "light" || saved === "dark") return saved;
+      return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    },
   );
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
