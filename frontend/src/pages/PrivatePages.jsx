@@ -99,9 +99,11 @@ export function MyBookingsPage() {
         ))}
       </div>
       {error ? (
-        <div className="alert alert--error">
+        <div className="alert alert--error" role="alert">
           {error}
-          <button onClick={load}>{S.retry}</button>
+          <button type="button" onClick={load}>
+            {S.retry}
+          </button>
         </div>
       ) : busy ? (
         <div className="booking-list">
