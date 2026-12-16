@@ -7,12 +7,10 @@ export function normalizeError(error) {
   if (data && typeof data === "object")
     for (const [key, value] of Object.entries(data)) {
       const text = Array.isArray(value) ? value.join(" ") : String(value);
-      if (["non_field_errors", "detail", "message"].includes(key))
-        message = text;
+      if (["non_field_errors", "detail", "message"].includes(key)) message = text;
       else fields[key] = text;
     }
-  if (status === 429)
-    message = "Слишком много запросов. Подождите и попробуйте снова.";
+  if (status === 429) message = "Слишком много запросов. Подождите и попробуйте снова.";
   if (status === 403) message = "У вас нет прав для этого действия.";
   if (status >= 500) message = "На сервере произошла ошибка. Попробуйте позже.";
   if (status === 401) message = "Сессия завершена. Войдите снова.";

@@ -47,9 +47,5 @@ export function AuthProvider({ children }) {
       setUser(null);
     }
   };
-  return (
-    <C.Provider value={{ user, login, register, logout }}>
-      {children}
-    </C.Provider>
-  );
+  return <C.Provider value={{ user, login, register, logout }}>{children}</C.Provider>;
 }

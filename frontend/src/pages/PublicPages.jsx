@@ -18,13 +18,7 @@ import { useAuth } from "../context/useAuth";
 import { useToast } from "../context/useToast";
 import { resourcesApi, bookingsApi } from "../api/client";
 import { useDebounced } from "../api/useDebounced";
-import {
-  Button,
-  Field,
-  EmptyState,
-  Skeleton,
-  Pagination,
-} from "../components/ui";
+import { Button, Field, EmptyState, Skeleton, Pagination } from "../components/ui";
 const asLocalInput = (date) => {
   const d = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
   return d.toISOString().slice(0, 16);
@@ -85,9 +79,7 @@ function AuthForm({ mode }) {
                 <input
                   autoComplete="given-name"
                   value={values.first_name}
-                  onChange={(e) =>
-                    setValues({ ...values, first_name: e.target.value })
-                  }
+                  onChange={(e) => setValues({ ...values, first_name: e.target.value })}
                   required
                 />
               </Field>
@@ -95,9 +87,7 @@ function AuthForm({ mode }) {
                 <input
                   autoComplete="family-name"
                   value={values.last_name}
-                  onChange={(e) =>
-                    setValues({ ...values, last_name: e.target.value })
-                  }
+                  onChange={(e) => setValues({ ...values, last_name: e.target.value })}
                   required
                 />
               </Field>
@@ -118,9 +108,7 @@ function AuthForm({ mode }) {
                 type={show ? "text" : "password"}
                 autoComplete={signup ? "new-password" : "current-password"}
                 value={values.password}
-                onChange={(e) =>
-                  setValues({ ...values, password: e.target.value })
-                }
+                onChange={(e) => setValues({ ...values, password: e.target.value })}
                 required
               />
               <button
@@ -245,11 +233,7 @@ export function ResourcesPage() {
       ) : data?.results?.length ? (
         <div className="resource-grid">
           {data.results.map((r, i) => (
-            <Link
-              to={`/resources/${r.id}`}
-              className="resource-card"
-              key={r.id}
-            >
+            <Link to={`/resources/${r.id}`} className="resource-card" key={r.id}>
               <div className={`resource-art resource-art--${i % 4}`}>
                 <span className="art-tag">{r.type_name || "Пространство"}</span>
                 <div className="resource-art-shape" />
@@ -265,8 +249,7 @@ export function ResourcesPage() {
                   </span>
                 </div>
                 <p>
-                  {r.description ||
-                    "Место для продуктивной работы и важных встреч."}
+                  {r.description || "Место для продуктивной работы и важных встреч."}
                 </p>
                 <div className="resource-meta">
                   <span>
@@ -354,11 +337,7 @@ export function ResourceDetailPage() {
   if (!resource)
     return (
       <main className="page-shell">
-        <EmptyState
-          title="Пространство не найдено"
-          text={error}
-          action="К каталогу"
-        />
+        <EmptyState title="Пространство не найдено" text={error} action="К каталогу" />
       </main>
     );
   return (
@@ -392,8 +371,7 @@ export function ResourceDetailPage() {
             </span>
             <span>
               <Clock3 />
-              {resource.open_time?.slice(0, 5)}–
-              {resource.close_time?.slice(0, 5)}
+              {resource.open_time?.slice(0, 5)}–{resource.close_time?.slice(0, 5)}
             </span>
             <span>
               <MapPin />
@@ -420,9 +398,7 @@ export function ResourceDetailPage() {
                 min={asLocalInput(new Date())}
                 required
                 value={values.start}
-                onChange={(e) =>
-                  setValues({ ...values, start: e.target.value })
-                }
+                onChange={(e) => setValues({ ...values, start: e.target.value })}
               />
             </Field>
             <Field label={S.end}>
@@ -440,9 +416,7 @@ export function ResourceDetailPage() {
               rows="3"
               placeholder="Например, нужна доска для заметок"
               value={values.comment}
-              onChange={(e) =>
-                setValues({ ...values, comment: e.target.value })
-              }
+              onChange={(e) => setValues({ ...values, comment: e.target.value })}
             />
           </Field>
           {error && (

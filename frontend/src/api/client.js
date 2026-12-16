@@ -87,8 +87,7 @@ export const authApi = {
       noAuth: true,
       noRefresh: true,
     }),
-  logout: (refresh) =>
-    api("/auth/logout/", { method: "POST", body: { refresh } }),
+  logout: (refresh) => api("/auth/logout/", { method: "POST", body: { refresh } }),
 };
 export const resourcesApi = {
   list: (p) => api(`/resources/?${new URLSearchParams(p || {})}`),

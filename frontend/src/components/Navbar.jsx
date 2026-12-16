@@ -1,13 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import {
-  Menu,
-  Sun,
-  Moon,
-  LogOut,
-  CalendarDays,
-  Compass,
-  X,
-} from "lucide-react";
+import { Menu, Sun, Moon, LogOut, CalendarDays, Compass, X } from "lucide-react";
 import { useState } from "react";
 import { S } from "../strings";
 import { useAuth } from "../context/useAuth";
@@ -84,10 +76,7 @@ export function Navbar() {
               <Link className="nav-login" to="/login">
                 {S.login}
               </Link>
-              <Link
-                className="button button--primary nav-register"
-                to="/register"
-              >
+              <Link className="button button--primary nav-register" to="/register">
                 {S.register}
               </Link>
             </>

@@ -1,11 +1,5 @@
 import { Component } from "react";
-import {
-  BrowserRouter,
-  Navigate,
-  Route,
-  Routes,
-  useLocation,
-} from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { ToastProvider } from "./context/ToastContext";
 import { useAuth } from "./context/useAuth";
@@ -16,11 +10,7 @@ import {
   ResourcesPage,
   ResourceDetailPage,
 } from "./pages/PublicPages";
-import {
-  MyBookingsPage,
-  ResourceFormPage,
-  NotFoundPage,
-} from "./pages/PrivatePages";
+import { MyBookingsPage, ResourceFormPage, NotFoundPage } from "./pages/PrivatePages";
 import "./styles/tokens.css";
 import "./styles/base.css";
 
@@ -46,10 +36,7 @@ class ErrorBoundary extends Component {
       <main className="not-found">
         <h1>Что-то пошло не так</h1>
         <p>Обновите страницу или вернитесь в каталог.</p>
-        <button
-          className="button button--primary"
-          onClick={() => location.reload()}
-        >
+        <button className="button button--primary" onClick={() => location.reload()}>
           Обновить
         </button>
       </main>

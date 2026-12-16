@@ -98,9 +98,7 @@ export function Modal({ title, children, onClose, onConfirm }) {
     const keydown = (e) => {
       if (e.key === "Escape") onClose();
       if (e.key === "Tab") {
-        const items = [
-          ...dialog.current.querySelectorAll("button:not(:disabled)"),
-        ];
+        const items = [...dialog.current.querySelectorAll("button:not(:disabled)")];
         if (!items.length) return;
         const first = items[0],
           last = items.at(-1);

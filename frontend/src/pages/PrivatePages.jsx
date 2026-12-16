@@ -1,23 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import {
-  ArrowRight,
-  CalendarDays,
-  Clock3,
-  Plus,
-  AlertCircle,
-} from "lucide-react";
+import { ArrowRight, CalendarDays, Clock3, Plus, AlertCircle } from "lucide-react";
 import { S } from "../strings";
 import { bookingsApi, resourcesApi } from "../api/client";
 import { useToast } from "../context/useToast";
-import {
-  Button,
-  Field,
-  EmptyState,
-  Pagination,
-  Badge,
-  Modal,
-} from "../components/ui";
+import { Button, Field, EmptyState, Pagination, Badge, Modal } from "../components/ui";
 const dateFmt = new Intl.DateTimeFormat(undefined, {
   dateStyle: "medium",
   timeStyle: "short",
@@ -206,9 +193,7 @@ export function ResourceFormPage() {
         max_slots: Number(values.max_slots),
         attributes: JSON.parse(values.attributes || "{}"),
       };
-      id
-        ? await resourcesApi.update(id, data)
-        : await resourcesApi.create(data);
+      id ? await resourcesApi.update(id, data) : await resourcesApi.create(data);
       toast.notify(S.successResource);
       nav("/");
     } catch (err) {
@@ -250,9 +235,7 @@ export function ResourceFormPage() {
           <textarea
             rows="4"
             value={values.description}
-            onChange={(e) =>
-              setValues({ ...values, description: e.target.value })
-            }
+            onChange={(e) => setValues({ ...values, description: e.target.value })}
           />
         </Field>
         <div className="form-row">
@@ -272,9 +255,7 @@ export function ResourceFormPage() {
           <textarea
             rows="3"
             value={values.attributes}
-            onChange={(e) =>
-              setValues({ ...values, attributes: e.target.value })
-            }
+            onChange={(e) => setValues({ ...values, attributes: e.target.value })}
           />
         </Field>
         {error && (
