@@ -426,7 +426,7 @@ export function ResourceDetailPage() {
           <div className="art-table" />
         </div>
         <div className="detail-copy">
-          <span className="eyebrow">ПРОСТРАНСТВО · {resource.type}</span>
+          <span className="eyebrow">{resource.type_name || "ПРОСТРАНСТВО"}</span>
           <h1>{resource.name}</h1>
           <p>
             {resource.description ||
