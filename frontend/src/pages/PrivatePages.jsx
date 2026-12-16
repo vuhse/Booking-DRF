@@ -237,6 +237,13 @@ export function ResourceFormPage() {
       setError("Проверьте формат характеристик.");
       return;
     }
+    if (Number(values.min_slots) > Number(values.max_slots)) {
+      setFieldErrors({
+        max_slots: "Максимум слотов не может быть меньше минимума.",
+      });
+      setError("Проверьте диапазон слотов.");
+      return;
+    }
     setBusy(true);
     setError("");
     setFieldErrors({});
