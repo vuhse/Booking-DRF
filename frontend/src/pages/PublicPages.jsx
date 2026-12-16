@@ -21,7 +21,10 @@ import { useDebounced } from "../api/useDebounced";
 import { formatCurrency } from "../utils/format";
 import { Button, Field, EmptyState, Skeleton, Pagination } from "../components/ui";
 const asLocalInput = (date) => {
-  const d = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  const rounded = new Date(date);
+  rounded.setSeconds(0, 0);
+  if (rounded <= date) rounded.setMinutes(rounded.getMinutes() + 1);
+  const d = new Date(rounded.getTime() - rounded.getTimezoneOffset() * 60000);
   return d.toISOString().slice(0, 16);
 };
 function AuthForm({ mode }) {
