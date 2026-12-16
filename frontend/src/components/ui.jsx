@@ -97,7 +97,13 @@ export function Badge({ status }) {
     </span>
   );
 }
-export function Modal({ title, children, onClose, onConfirm }) {
+export function Modal({
+  title,
+  children,
+  onClose,
+  onConfirm,
+  confirming = false,
+}) {
   const dialog = useRef(null);
   useEffect(() => {
     const previous = document.activeElement;
@@ -140,12 +146,22 @@ export function Modal({ title, children, onClose, onConfirm }) {
         <h2 id="modal-title">{title}</h2>
         <div className="modal-body">{children}</div>
         <div className="modal-actions">
-          <button className="button button--quiet" onClick={onClose}>
+          <button
+            className="button button--quiet"
+            type="button"
+            disabled={confirming}
+            onClick={onClose}
+          >
             Закрыть
           </button>
-          <button className="button button--danger" onClick={onConfirm}>
+          <Button
+            variant="danger"
+            type="button"
+            loading={confirming}
+            onClick={onConfirm}
+          >
             Да, отменить
-          </button>
+          </Button>
         </div>
       </section>
     </div>

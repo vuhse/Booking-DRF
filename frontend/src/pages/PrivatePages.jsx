@@ -14,6 +14,7 @@ export function MyBookingsPage() {
     [busy, setBusy] = useState(true),
     [error, setError] = useState(""),
     [cancel, setCancel] = useState(null),
+    [cancelBusy, setCancelBusy] = useState(false),
     toast = useToast(),
     load = () => setReloadKey((key) => key + 1);
   useEffect(() => {
@@ -36,6 +37,8 @@ export function MyBookingsPage() {
     };
   }, [page, reloadKey]);
   const confirm = async () => {
+    if (!cancel || cancelBusy) return;
+    setCancelBusy(true);
     try {
       await bookingsApi.cancel(cancel.id);
       toast.notify("Бронирование отменено");
@@ -44,6 +47,8 @@ export function MyBookingsPage() {
     } catch (e) {
       toast.notify(e.message, "error");
       setCancel(null);
+    } finally {
+      setCancelBusy(false);
     }
   };
   const tabs = [
@@ -147,6 +152,7 @@ export function MyBookingsPage() {
           title={S.cancelTitle}
           onClose={() => setCancel(null)}
           onConfirm={confirm}
+          confirming={cancelBusy}
         >
           {S.cancelText}
         </Modal>
