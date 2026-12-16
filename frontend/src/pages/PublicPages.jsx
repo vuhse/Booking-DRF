@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -150,6 +150,7 @@ export function RegisterPage() {
   return <AuthForm mode="register" />;
 }
 export function ResourcesPage() {
+  const searchRef = useRef(null);
   const [term, setTerm] = useState(""),
     query = useDebounced(term),
     [page, setPage] = useState(1),
@@ -164,6 +165,16 @@ export function ResourcesPage() {
       .catch((e) => setError(e.message))
       .finally(() => setBusy(false));
   }, [query, page]);
+  useEffect(() => {
+    const handleShortcut = (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        searchRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, []);
   return (
     <main className="page-shell">
       <section className="hero">
@@ -198,6 +209,7 @@ export function ResourcesPage() {
         <label className="search-box">
           <Search size={18} />
           <input
+            ref={searchRef}
             aria-label={S.search}
             placeholder={S.search}
             value={term}
@@ -206,7 +218,7 @@ export function ResourcesPage() {
               setPage(1);
             }}
           />
-          <kbd>? K</kbd>
+          <kbd>{S.searchShortcut}</kbd>
         </label>
       </section>
       {error ? (

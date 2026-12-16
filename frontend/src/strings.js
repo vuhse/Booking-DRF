@@ -10,6 +10,7 @@ export const S = {
   resourcesLead:
     "Переговорные, студии и площадки — выбирайте место, которое подходит именно вам.",
   search: "Название пространства",
+  searchShortcut: "Ctrl K",
   allResources: "Все пространства",
   noResources: "Пока здесь тихо",
   noResourcesText: "Попробуйте изменить запрос или загляните позже.",
