@@ -10,9 +10,10 @@ export function Button({
 }) {
   return (
     <button
+      {...props}
       className={`button button--${variant} ${className}`}
       disabled={loading || props.disabled}
-      {...props}
+      aria-busy={loading || undefined}
     >
       {loading ? <LoaderCircle className="spin" size={17} /> : null}
       {children}
