@@ -1,3 +1,70 @@
-:root{font-family:'Inter Variable',Inter,system-ui,sans-serif;color-scheme:light;--bg:#f6f8f7;--surface:#fff;--surface-2:#eff3f1;--text:#202b27;--muted:#77817c;--line:#e5eae7;--accent:#19785e;--accent-dark:#125d49;--accent-soft:#e6f3ee;--hero:#e9f1eb;--shadow:0 12px 35px #24372d0c;--danger:#b94e47;--amber:#966516;--green:#287855;--blue:#516e99;--radius:16px}
-:root[data-theme=dark]{color-scheme:dark;--bg:#151b18;--surface:#1d2521;--surface-2:#26302a;--text:#edf2ef;--muted:#a4b0a9;--line:#344039;--accent:#63c29c;--accent-dark:#82d7b1;--accent-soft:#233c31;--hero:#25342d;--shadow:0 12px 35px #0003;--danger:#f07b71;--amber:#edbd60;--green:#81d5a6;--blue:#a0b9e2}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-size:15px;line-height:1.55;transition:background .2s,color .2s}button,input,textarea{font:inherit}button,a{-webkit-tap-highlight-color:transparent}a{color:inherit;text-decoration:none}button{color:inherit}::selection{background:var(--accent-soft)}
+:root {
+  font-family: "Inter Variable", Inter, system-ui, sans-serif;
+  color-scheme: light;
+  --bg: #f6f8f7;
+  --surface: #fff;
+  --surface-2: #eff3f1;
+  --text: #202b27;
+  --muted: #77817c;
+  --line: #e5eae7;
+  --accent: #19785e;
+  --accent-dark: #125d49;
+  --accent-soft: #e6f3ee;
+  --hero: #e9f1eb;
+  --shadow: 0 12px 35px #24372d0c;
+  --danger: #b94e47;
+  --amber: #966516;
+  --green: #287855;
+  --blue: #516e99;
+  --radius: 16px;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #151b18;
+  --surface: #1d2521;
+  --surface-2: #26302a;
+  --text: #edf2ef;
+  --muted: #a4b0a9;
+  --line: #344039;
+  --accent: #63c29c;
+  --accent-dark: #82d7b1;
+  --accent-soft: #233c31;
+  --hero: #25342d;
+  --shadow: 0 12px 35px #0003;
+  --danger: #f07b71;
+  --amber: #edbd60;
+  --green: #81d5a6;
+  --blue: #a0b9e2;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.55;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+button,
+input,
+textarea {
+  font: inherit;
+}
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button {
+  color: inherit;
+}
+::selection {
+  background: var(--accent-soft);
+}
