@@ -320,6 +320,7 @@ export function ResourceDetailPage() {
     [busy, setBusy] = useState(true),
     [sending, setSending] = useState(false),
     [error, setError] = useState(""),
+    [retryKey, setRetryKey] = useState(0),
     [values, setValues] = useState({ start: "", end: "", comment: "" });
   useEffect(() => {
     let active = true;
@@ -340,7 +341,7 @@ export function ResourceDetailPage() {
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, retryKey]);
   const submit = async (e) => {
     e.preventDefault();
     if (!user) {
@@ -381,7 +382,12 @@ export function ResourceDetailPage() {
   if (!resource)
     return (
       <main className="page-shell">
-        <EmptyState title="Пространство не найдено" text={error} action="К каталогу" />
+        <EmptyState
+          title={error ? "Не удалось загрузить пространство" : "Пространство не найдено"}
+          text={error || "Возможно, оно было удалено или ссылка устарела."}
+          action={error ? S.retry : "К каталогу"}
+          onAction={error ? () => setRetryKey((key) => key + 1) : undefined}
+        />
       </main>
     );
   return (
