@@ -4,6 +4,7 @@ import { AuthProvider } from "./context/AuthContext";
 import { ToastProvider } from "./context/ToastContext";
 import { useAuth } from "./context/useAuth";
 import { Navbar } from "./components/Navbar";
+import { S } from "./strings";
 import {
   LoginPage,
   RegisterPage,
