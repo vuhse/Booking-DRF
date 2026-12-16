@@ -115,7 +115,8 @@ function AuthForm({ mode }) {
               <button
                 type="button"
                 className="password-toggle"
-                aria-label="Показать пароль"
+                aria-label={show ? "Скрыть пароль" : "Показать пароль"}
+                aria-pressed={show}
                 onClick={() => setShow(!show)}
               >
                 {show ? <EyeOff size={17} /> : <Eye size={17} />}
