@@ -179,7 +179,9 @@ export function Modal({
     <div
       className="modal-backdrop"
       role="presentation"
-      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+      onMouseDown={(e) =>
+        !confirming && e.target === e.currentTarget && onClose()
+      }
     >
       <section
         ref={dialog}
