@@ -72,17 +72,29 @@ Frontend checks:
 
 The frontend defaults VITE_API_URL to /api; see frontend/.env.example. In production, serve the frontend on the same origin as Django or configure the web server to proxy /api to Django.
 
-## Run the backend with Docker
+## Run the full stack with Docker Compose
 
-The root Dockerfile builds the Django backend image. PostgreSQL runs separately; the container reads its settings from the root .env file. If PostgreSQL runs on the Windows host, set DB_HOST=host.docker.internal in .env so the container can reach it.
+Install Docker Desktop and create the root .env file as described above. Set SECRET_KEY, DB_NAME, DB_USER, and DB_PASSWORD. Compose starts PostgreSQL, applies Django migrations, then starts the API and React/Vite frontend:
 
-Build the image, apply migrations, and start the backend:
+    docker compose up --build
+
+Open the frontend at http://localhost:5173/. The API is available at http://localhost:8000/. Create an administrator in a second terminal:
+
+    docker compose exec backend python manage.py createsuperuser
+
+Then sign in to Django Admin at http://localhost:8000/admin/ and add resource types. PostgreSQL data is kept in the postgres_data volume. Both app containers use development servers; use production servers and settings for deployment.
+
+### Run only the Django container
+
+The root Dockerfile can also run Django against a PostgreSQL server managed outside Compose. Create the root .env file and set DB_HOST to the database hostname. For PostgreSQL running directly on the Windows host, use host.docker.internal.
+
+Build the backend image, apply migrations, and start the API:
 
     docker build -t booking-drf .
     docker run --rm --env-file .env booking-drf python manage.py migrate
     docker run --rm --env-file .env -p 8000:8000 booking-drf
 
-The API is then available at http://127.0.0.1:8000/. The image runs Django's development server; use a production WSGI server and production settings when deploying. The React frontend is started separately using the instructions above.
+This starts only the Django API. Start the frontend separately using the npm instructions above. The container runs Django's development server; use a production WSGI server and production settings for deployment.
 
 ## API documentation
 

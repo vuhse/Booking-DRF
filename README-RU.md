@@ -72,17 +72,29 @@ API будет доступно по адресу http://127.0.0.1:8000/.
 
 По умолчанию frontend использует VITE_API_URL=/api; настройка описана в frontend/.env.example. Для production разместите frontend на том же домене, что и Django, или настройте веб-сервер для проксирования /api в Django.
 
-## Запуск backend в Docker
+## Запуск всего приложения через Docker Compose
 
-Корневой Dockerfile собирает образ Django backend. PostgreSQL запускается отдельно, а контейнер получает настройки из корневого файла .env. Если PostgreSQL работает на Windows-хосте, укажите в .env значение DB_HOST=host.docker.internal, чтобы контейнер мог подключиться к базе.
+Установите Docker Desktop и создайте корневой файл .env по инструкции выше. Укажите SECRET_KEY, DB_NAME, DB_USER и DB_PASSWORD. Compose запустит PostgreSQL, применит миграции Django, а затем поднимет API и React/Vite frontend:
 
-Соберите образ, примените миграции и запустите backend:
+    docker compose up --build
+
+Frontend будет доступен по адресу http://localhost:5173/, API — http://localhost:8000/. Создайте администратора в другом терминале:
+
+    docker compose exec backend python manage.py createsuperuser
+
+Затем войдите в Django Admin по адресу http://localhost:8000/admin/ и добавьте типы ресурсов. Данные PostgreSQL хранятся в томе postgres_data. В контейнерах используются серверы для разработки; для публикации настройте production-серверы и параметры.
+
+### Запуск только контейнера Django
+
+Корневой Dockerfile можно использовать отдельно от Compose, подключив Django к PostgreSQL, запущенному вне Docker Compose. Создайте корневой файл .env и укажите имя хоста базы в DB_HOST. Если PostgreSQL запущен непосредственно на Windows-хосте, укажите host.docker.internal.
+
+Соберите образ backend, примените миграции и запустите API:
 
     docker build -t booking-drf .
     docker run --rm --env-file .env booking-drf python manage.py migrate
     docker run --rm --env-file .env -p 8000:8000 booking-drf
 
-После запуска API будет доступно по адресу http://127.0.0.1:8000/. Образ запускает сервер Django для разработки; перед публикацией используйте production WSGI-сервер и production-настройки. React frontend запускается отдельно по инструкции выше.
+Так запускается только Django API. Frontend запускайте отдельно по инструкции с npm выше. Контейнер использует сервер Django для разработки; для публикации настройте production WSGI-сервер и параметры.
 
 ## Документация API
 
