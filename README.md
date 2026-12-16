@@ -13,6 +13,8 @@ Booking DRF provides JWT authentication, a resource catalogue, and booking manag
 - Regular users see their own bookings; staff users can see all bookings.
 - Reject overlapping pending or confirmed bookings for the same resource.
 - Paginated lists, request throttling, and an OpenAPI schema.
+- Responsive React screens for the resource catalogue, resource details, authentication, bookings, and resource forms, with persistent light/dark themes.
+- Keyboard-friendly navigation and dialogs, inline form validation, and retryable loading/error states.
 
 ## Stack
 
@@ -64,6 +66,8 @@ Install Node.js LTS with npm. In a second terminal:
     npm run dev
 
 Open the Vite URL shown in the terminal (usually http://localhost:5173/). Vite proxies /api requests to Django at http://127.0.0.1:8000, so local development needs no CORS setup.
+
+The catalogue search can be focused with Ctrl+K (or Command+K on macOS). Search results depend on search fields being configured by the API; booking status filters apply to the currently loaded page.
 
 Frontend checks:
 
