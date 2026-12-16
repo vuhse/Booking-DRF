@@ -4,11 +4,8 @@ import { ArrowRight, CalendarDays, Clock3, Plus, AlertCircle } from "lucide-reac
 import { S } from "../strings";
 import { bookingsApi, resourcesApi } from "../api/client";
 import { useToast } from "../context/useToast";
+import { formatDateTime } from "../utils/format";
 import { Button, Field, EmptyState, Pagination, Badge, Modal } from "../components/ui";
-const dateFmt = new Intl.DateTimeFormat(undefined, {
-  dateStyle: "medium",
-  timeStyle: "short",
-});
 export function MyBookingsPage() {
   const [data, setData] = useState(null),
     [page, setPage] = useState(1),
@@ -99,7 +96,7 @@ export function MyBookingsPage() {
               <article className="booking-card" key={b.id}>
                 <div className="booking-date">
                   <CalendarDays size={20} />
-                  <span>{dateFmt.format(new Date(b.start))}</span>
+                  <span>{formatDateTime(b.start)}</span>
                 </div>
                 <div className="booking-main">
                   <Link to={`/resources/${b.resource}`}>
@@ -107,8 +104,7 @@ export function MyBookingsPage() {
                   </Link>
                   <p>
                     <Clock3 size={15} />
-                    {dateFmt.format(new Date(b.start))} —{" "}
-                    {dateFmt.format(new Date(b.end))}
+                    {formatDateTime(b.start)} — {formatDateTime(b.end)}
                   </p>
                   {b.comment && <p className="booking-comment">{b.comment}</p>}
                 </div>

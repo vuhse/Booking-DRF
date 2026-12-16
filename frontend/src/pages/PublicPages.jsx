@@ -18,6 +18,7 @@ import { useAuth } from "../context/useAuth";
 import { useToast } from "../context/useToast";
 import { resourcesApi, bookingsApi } from "../api/client";
 import { useDebounced } from "../api/useDebounced";
+import { formatCurrency } from "../utils/format";
 import { Button, Field, EmptyState, Skeleton, Pagination } from "../components/ui";
 const asLocalInput = (date) => {
   const d = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
@@ -262,7 +263,7 @@ export function ResourcesPage() {
                   </span>
                 </div>
                 <div className="resource-price">
-                  {Number(r.price_per_slot || 0).toLocaleString("ru-RU")} ?{" "}
+                  {formatCurrency(r.price_per_slot)}{" "}
                   <small>{S.perSlot}</small>
                 </div>
               </div>
@@ -379,7 +380,7 @@ export function ResourceDetailPage() {
             </span>
           </div>
           <div className="detail-price">
-            {Number(resource.price_per_slot || 0).toLocaleString("ru-RU")} ?{" "}
+            {formatCurrency(resource.price_per_slot)}{" "}
             <small>{S.perSlot}</small>
           </div>
         </div>
