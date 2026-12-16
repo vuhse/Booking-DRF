@@ -353,7 +353,12 @@ export function ResourceDetailPage() {
     }
     const a = new Date(values.start),
       b = new Date(values.end);
-    if (b <= a || a < new Date()) {
+    if (
+      !Number.isFinite(a.getTime()) ||
+      !Number.isFinite(b.getTime()) ||
+      b <= a ||
+      a <= new Date()
+    ) {
       setError(
         "Укажите корректное время: окончание позже начала, а бронирование — в будущем.",
       );
