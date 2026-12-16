@@ -11,7 +11,7 @@ const dateTimeFormatter = new Intl.DateTimeFormat(undefined, {
 
 export function formatCurrency(value) {
   const amount = Number(value);
-  return currencyFormatter.format(Number.isFinite(amount) ? amount : 0);
+  return Number.isFinite(amount) ? currencyFormatter.format(amount) : "—";
 }
 
 export function formatDateTime(value) {
