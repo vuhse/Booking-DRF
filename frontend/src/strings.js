@@ -14,6 +14,8 @@ export const S = {
   allResources: "Все пространства",
   noResources: "Пока здесь тихо",
   noResourcesText: "Попробуйте изменить запрос или загляните позже.",
+  searchNoResources: "По этому запросу ничего не найдено",
+  clearSearch: "Очистить поиск",
   retry: "Попробовать снова",
   loginTitle: "С возвращением",
   loginLead: "Войдите, чтобы управлять бронированиями.",

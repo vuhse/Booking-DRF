@@ -295,7 +295,12 @@ export function ResourcesPage() {
           ))}
         </div>
       ) : (
-        <EmptyState title={S.noResources} text={S.noResourcesText} />
+        <EmptyState
+          title={query ? S.searchNoResources : S.noResources}
+          text={S.noResourcesText}
+          action={query ? S.clearSearch : undefined}
+          onAction={query ? () => setTerm("") : undefined}
+        />
       )}
       <Pagination page={page} count={data?.count || 0} onChange={setPage} />
       <footer className="page-footer">

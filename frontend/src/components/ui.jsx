@@ -34,7 +34,7 @@ export function Field({ label, error, children, hint }) {
     </label>
   );
 }
-export function EmptyState({ title, text, action, to = "/" }) {
+export function EmptyState({ title, text, action, to = "/", onAction }) {
   return (
     <div className="empty-state">
       <div className="empty-icon">
@@ -43,10 +43,16 @@ export function EmptyState({ title, text, action, to = "/" }) {
       <h3>{title}</h3>
       <p>{text}</p>
       {action && (
-        <Link className="button button--primary" to={to}>
-          {action}
-          <ArrowUpRight size={16} />
-        </Link>
+        onAction ? (
+          <button className="button button--primary" type="button" onClick={onAction}>
+            {action}
+          </button>
+        ) : (
+          <Link className="button button--primary" to={to}>
+            {action}
+            <ArrowUpRight size={16} />
+          </Link>
+        )
       )}
     </div>
   );
