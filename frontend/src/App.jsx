@@ -34,10 +34,10 @@ class ErrorBoundary extends Component {
   render() {
     return this.state.error ? (
       <main className="not-found">
-        <h1>Что-то пошло не так</h1>
-        <p>Обновите страницу или вернитесь в каталог.</p>
+        <h1>{S.errorBoundaryTitle}</h1>
+        <p>{S.errorBoundaryText}</p>
         <button className="button button--primary" onClick={() => location.reload()}>
-          Обновить
+          {S.reload}
         </button>
       </main>
     ) : (
