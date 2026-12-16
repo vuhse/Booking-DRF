@@ -53,6 +53,9 @@ export function MyBookingsPage() {
     ["cancelled", "Отменены"],
     ["completed", "Завершены"],
   ];
+  const visibleBookings =
+    data?.results?.filter((booking) => filter === "all" || booking.status === filter) ||
+    [];
   return (
     <main className="page-shell">
       <div className="page-heading">
@@ -92,44 +95,50 @@ export function MyBookingsPage() {
           <div className="booking-skeleton" />
           <div className="booking-skeleton" />
         </div>
-      ) : data?.results?.filter((b) => filter === "all" || b.status === filter)
-          .length ? (
+      ) : visibleBookings.length ? (
         <div className="booking-list">
-          {data.results
-            .filter((b) => filter === "all" || b.status === filter)
-            .map((b) => (
-              <article className="booking-card" key={b.id}>
-                <div className="booking-date">
-                  <CalendarDays size={20} />
-                  <span>{formatDateTime(b.start)}</span>
-                </div>
-                <div className="booking-main">
-                  <Link to={`/resources/${b.resource}`}>
-                    <h3>Пространство №{b.resource}</h3>
-                  </Link>
-                  <p>
-                    <Clock3 size={15} />
-                    {formatDateTime(b.start)} — {formatDateTime(b.end)}
-                  </p>
-                  {b.comment && <p className="booking-comment">{b.comment}</p>}
-                </div>
-                <Badge status={b.status} />
-                {!["cancelled", "completed"].includes(b.status) && (
-                  <button
-                    className="button button--quiet cancel-button"
-                    onClick={() => setCancel(b)}
-                  >
-                    {S.cancel}
-                  </button>
-                )}
-              </article>
-            ))}
+          {visibleBookings.map((b) => (
+            <article className="booking-card" key={b.id}>
+              <div className="booking-date">
+                <CalendarDays size={20} />
+                <span>{formatDateTime(b.start)}</span>
+              </div>
+              <div className="booking-main">
+                <Link to={`/resources/${b.resource}`}>
+                  <h3>Пространство №{b.resource}</h3>
+                </Link>
+                <p>
+                  <Clock3 size={15} />
+                  {formatDateTime(b.start)} — {formatDateTime(b.end)}
+                </p>
+                {b.comment && <p className="booking-comment">{b.comment}</p>}
+              </div>
+              <Badge status={b.status} />
+              {!["cancelled", "completed"].includes(b.status) && (
+                <button
+                  className="button button--quiet cancel-button"
+                  onClick={() => setCancel(b)}
+                >
+                  {S.cancel}
+                </button>
+              )}
+            </article>
+          ))}
         </div>
       ) : (
         <EmptyState
-          title={S.emptyBookings}
-          text={S.emptyBookingsText}
-          action={S.browse}
+          title={
+            filter === "all"
+              ? S.emptyBookings
+              : "Нет бронирований с таким статусом"
+          }
+          text={
+            filter === "all"
+              ? S.emptyBookingsText
+              : "Попробуйте выбрать другой статус или посмотреть все бронирования."
+          }
+          action={filter === "all" ? S.browse : "Показать все"}
+          onAction={filter === "all" ? undefined : () => setFilter("all")}
         />
       )}
       <Pagination page={page} count={data?.count || 0} onChange={setPage} />
