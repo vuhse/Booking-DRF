@@ -1,6 +1,6 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Menu, Sun, Moon, LogOut, CalendarDays, Compass, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { S } from "../strings";
 import { useAuth } from "../context/useAuth";
 import { useTheme } from "../context/useTheme";
@@ -14,10 +14,23 @@ export function Navbar() {
     await logout();
     navigate("/login");
   };
+  useEffect(() => {
+    if (!open) return;
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [open]);
   return (
     <header className="navbar">
       <div className="nav-inner">
-        <Link className="brand" to="/" aria-label="Место — главная">
+        <Link
+          className="brand"
+          to="/"
+          aria-label="Место — главная"
+          onClick={() => setOpen(false)}
+        >
           <span className="brand-mark">м</span>
           {S.brand}
           <span className="brand-dot">.</span>
@@ -25,13 +38,20 @@ export function Navbar() {
         <button
           className="icon-button mobile-toggle"
           aria-label={open ? "Закрыть меню" : S.menu}
+          aria-expanded={open}
+          aria-controls="primary-navigation"
           onClick={() => setOpen(!open)}
         >
           {open ? <X /> : <Menu />}
         </button>
-        <nav className={open ? "nav-links is-open" : "nav-links"}>
+        <nav
+          id="primary-navigation"
+          className={open ? "nav-links is-open" : "nav-links"}
+          aria-label="Основная навигация"
+        >
           <Link
             className={location.pathname === "/" ? "active" : ""}
+            aria-current={location.pathname === "/" ? "page" : undefined}
             to="/"
             onClick={() => setOpen(false)}
           >
@@ -42,13 +62,20 @@ export function Navbar() {
             <>
               <Link
                 className={location.pathname === "/bookings" ? "active" : ""}
+                aria-current={location.pathname === "/bookings" ? "page" : undefined}
                 to="/bookings"
                 onClick={() => setOpen(false)}
               >
                 <CalendarDays size={17} />
                 {S.navBookings}
               </Link>
-              <Link to="/resources/new" onClick={() => setOpen(false)}>
+              <Link
+                to="/resources/new"
+                aria-current={
+                  location.pathname === "/resources/new" ? "page" : undefined
+                }
+                onClick={() => setOpen(false)}
+              >
                 Добавить место
               </Link>
             </>
@@ -73,10 +100,22 @@ export function Navbar() {
             </>
           ) : (
             <>
-              <Link className="nav-login" to="/login">
+              <Link
+                className="nav-login"
+                to="/login"
+                aria-current={location.pathname === "/login" ? "page" : undefined}
+                onClick={() => setOpen(false)}
+              >
                 {S.login}
               </Link>
-              <Link className="button button--primary nav-register" to="/register">
+              <Link
+                className="button button--primary nav-register"
+                to="/register"
+                aria-current={
+                  location.pathname === "/register" ? "page" : undefined
+                }
+                onClick={() => setOpen(false)}
+              >
                 {S.register}
               </Link>
             </>
