@@ -69,11 +69,11 @@ export function MyBookingsPage() {
           {S.book}
         </Link>
       </div>
-      <div className="tabs" role="tablist">
+      <div className="tabs" role="group" aria-label="Фильтр по статусу">
         {tabs.map(([value, label]) => (
           <button
-            role="tab"
-            aria-selected={filter === value}
+            type="button"
+            aria-pressed={filter === value}
             className={filter === value ? "selected" : ""}
             key={value}
             onClick={() => {
