@@ -281,11 +281,20 @@ export function ResourceFormPage() {
         }
         step={key === "price_per_slot" ? "0.01" : type === "number" ? "1" : undefined}
         value={values[key] ?? ""}
-        onChange={(e) => setValues({ ...values, [key]: e.target.value })}
+        onChange={(e) => updateValue(key, e.target.value)}
         required
       />
     </Field>
   );
+  const updateValue = (key, value) => {
+    setValues((current) => ({ ...current, [key]: value }));
+    setFieldErrors((current) => {
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+    if (error) setError("");
+  };
   if (loading || (id && loadedId !== id && !loadError))
     return (
       <main className="page-shell form-page">
@@ -322,7 +331,7 @@ export function ResourceFormPage() {
           <textarea
             rows="4"
             value={values.description}
-            onChange={(e) => setValues({ ...values, description: e.target.value })}
+            onChange={(e) => updateValue("description", e.target.value)}
           />
         </Field>
         <div className="form-row">
@@ -342,7 +351,7 @@ export function ResourceFormPage() {
           <textarea
             rows="3"
             value={values.attributes}
-            onChange={(e) => setValues({ ...values, attributes: e.target.value })}
+            onChange={(e) => updateValue("attributes", e.target.value)}
           />
         </Field>
         {error && (
