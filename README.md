@@ -72,6 +72,18 @@ Frontend checks:
 
 The frontend defaults VITE_API_URL to /api; see frontend/.env.example. In production, serve the frontend on the same origin as Django or configure the web server to proxy /api to Django.
 
+## Run the backend with Docker
+
+The root Dockerfile builds the Django backend image. PostgreSQL runs separately; the container reads its settings from the root .env file. If PostgreSQL runs on the Windows host, set DB_HOST=host.docker.internal in .env so the container can reach it.
+
+Build the image, apply migrations, and start the backend:
+
+    docker build -t booking-drf .
+    docker run --rm --env-file .env booking-drf python manage.py migrate
+    docker run --rm --env-file .env -p 8000:8000 booking-drf
+
+The API is then available at http://127.0.0.1:8000/. The image runs Django's development server; use a production WSGI server and production settings when deploying. The React frontend is started separately using the instructions above.
+
 ## API documentation
 
 | Documentation | URL |

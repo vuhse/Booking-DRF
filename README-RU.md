@@ -72,6 +72,18 @@ API будет доступно по адресу http://127.0.0.1:8000/.
 
 По умолчанию frontend использует VITE_API_URL=/api; настройка описана в frontend/.env.example. Для production разместите frontend на том же домене, что и Django, или настройте веб-сервер для проксирования /api в Django.
 
+## Запуск backend в Docker
+
+Корневой Dockerfile собирает образ Django backend. PostgreSQL запускается отдельно, а контейнер получает настройки из корневого файла .env. Если PostgreSQL работает на Windows-хосте, укажите в .env значение DB_HOST=host.docker.internal, чтобы контейнер мог подключиться к базе.
+
+Соберите образ, примените миграции и запустите backend:
+
+    docker build -t booking-drf .
+    docker run --rm --env-file .env booking-drf python manage.py migrate
+    docker run --rm --env-file .env -p 8000:8000 booking-drf
+
+После запуска API будет доступно по адресу http://127.0.0.1:8000/. Образ запускает сервер Django для разработки; перед публикацией используйте production WSGI-сервер и production-настройки. React frontend запускается отдельно по инструкции выше.
+
 ## Документация API
 
 | Документация | Адрес |
