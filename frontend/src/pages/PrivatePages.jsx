@@ -1,12 +1,311 @@
-import {useEffect,useState} from 'react'
-import {Link,useNavigate,useParams} from 'react-router-dom'
-import {ArrowRight,CalendarDays,Clock3,Plus,AlertCircle} from 'lucide-react'
-import {S} from '../strings'
-import {bookingsApi,resourcesApi} from '../api/client'
-import {useToast} from '../context/useToast'
-import {Button,Field,EmptyState,Pagination,Badge,Modal} from '../components/ui'
-const dateFmt=new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short'})
-export function MyBookingsPage(){const [data,setData]=useState(null),[page,setPage]=useState(1),[filter,setFilter]=useState('all'),[busy,setBusy]=useState(true),[error,setError]=useState(''),[cancel,setCancel]=useState(null),toast=useToast(),load=()=>{setBusy(true);bookingsApi.list({page}).then(setData).catch(e=>setError(e.message)).finally(()=>setBusy(false))};useEffect(()=>{setBusy(true);bookingsApi.list({page}).then(setData).catch(e=>setError(e.message)).finally(()=>setBusy(false))},[page]);const confirm=async()=>{try{await bookingsApi.cancel(cancel.id);toast.notify('Бронирование отменено');setCancel(null);load()}catch(e){toast.notify(e.message,'error');setCancel(null)}};const tabs=[['all','Все'],['pending','Ожидают'],['confirmed','Подтверждены'],['cancelled','Отменены'],['completed','Завершены']];return <main className="page-shell"><div className="page-heading"><div><span className="eyebrow">ВАШИ ПЛАНЫ</span><h1>{S.bookingsTitle}</h1><p>{S.bookingsLead}</p></div><Link className="button button--primary" to="/"><Plus size={17}/>{S.book}</Link></div><div className="tabs" role="tablist">{tabs.map(([value,label])=><button role="tab" aria-selected={filter===value} className={filter===value?'selected':''} key={value} onClick={()=>{setFilter(value);setPage(1)}}>{label}</button>)}</div>{error?<div className="alert alert--error">{error}<button onClick={load}>{S.retry}</button></div>:busy?<div className="booking-list"><div className="booking-skeleton"/><div className="booking-skeleton"/></div>:data?.results?.filter(b=>filter==='all'||b.status===filter).length?<div className="booking-list">{data.results.filter(b=>filter==='all'||b.status===filter).map(b=><article className="booking-card" key={b.id}><div className="booking-date"><CalendarDays size={20}/><span>{dateFmt.format(new Date(b.start))}</span></div><div className="booking-main"><Link to={`/resources/${b.resource}`}><h3>Пространство №{b.resource}</h3></Link><p><Clock3 size={15}/>{dateFmt.format(new Date(b.start))} — {dateFmt.format(new Date(b.end))}</p>{b.comment&&<p className="booking-comment">{b.comment}</p>}</div><Badge status={b.status}/>{!['cancelled','completed'].includes(b.status)&&<button className="button button--quiet cancel-button" onClick={()=>setCancel(b)}>{S.cancel}</button>}</article>)}</div>:<EmptyState title={S.emptyBookings} text={S.emptyBookingsText} action={S.browse}/>}<Pagination page={page} count={data?.count||0} onChange={setPage}/>{cancel&&<Modal title={S.cancelTitle} onClose={()=>setCancel(null)} onConfirm={confirm}>{S.cancelText}</Modal>}</main>}
-const blank={name:'',description:'',type:'',capacity:1,price_per_slot:'0.00',attributes:'{}',open_time:'09:00',close_time:'18:00',slot_minutes:60,min_slots:1,max_slots:4,is_active:true}
-export function ResourceFormPage(){const {id}=useParams(),nav=useNavigate(),toast=useToast(),[values,setValues]=useState(blank),[busy,setBusy]=useState(false),[error,setError]=useState('');useEffect(()=>{if(id)resourcesApi.detail(id).then(r=>setValues({...r,type:r.type,attributes:JSON.stringify(r.attributes||{},null,2)})).catch(e=>setError(e.message))},[id]);const submit=async e=>{e.preventDefault();setBusy(true);setError('');try{const data={...values,type:Number(values.type),capacity:Number(values.capacity),price_per_slot:String(values.price_per_slot),slot_minutes:Number(values.slot_minutes),min_slots:Number(values.min_slots),max_slots:Number(values.max_slots),attributes:JSON.parse(values.attributes||'{}')};id?await resourcesApi.update(id,data):await resourcesApi.create(data);toast.notify(S.successResource);nav('/')}catch(err){setError(err.message==='Unexpected end of JSON input'?'Проверьте формат JSON в поле характеристик.':err.message)}finally{setBusy(false)}};const field=(key,label,type='text')=><Field label={label} error={error.fields?.[key]}><input type={type} value={values[key]??''} onChange={e=>setValues({...values,[key]:e.target.value})} required/></Field>;return <main className="page-shell form-page"><Link to="/" className="back-link">Назад к пространствам</Link><div className="form-page-heading"><span className="eyebrow">ДЛЯ ВЛАДЕЛЬЦЕВ</span><h1>{id?S.editResource:S.createResource}</h1><p>Расскажите о пространстве — его увидят в каталоге.</p></div><form className="resource-form card" onSubmit={submit}><div className="form-row">{field('name',S.resourceName)}{field('type',S.resourceType,'number')}</div><Field label={S.description}><textarea rows="4" value={values.description} onChange={e=>setValues({...values,description:e.target.value})}/></Field><div className="form-row">{field('capacity',S.capacityLabel,'number')}{field('price_per_slot',S.price,'number')}</div><div className="form-row">{field('open_time',S.openTime,'time')}{field('close_time',S.closeTime,'time')}</div><div className="form-row">{field('slot_minutes',S.slotMinutes,'number')}{field('min_slots',S.minSlots,'number')}{field('max_slots',S.maxSlots,'number')}</div><Field label="Характеристики (JSON)"><textarea rows="3" value={values.attributes} onChange={e=>setValues({...values,attributes:e.target.value})}/></Field>{error&&<div className="alert alert--error"><AlertCircle/>{error}</div>}<div className="form-bottom"><span className="form-hint">Укажите ID типа, созданного администратором.</span><Button loading={busy}>{S.save}<ArrowRight size={17}/></Button></div></form></main>}
-export function NotFoundPage(){return <main className="not-found"><span className="not-found-code">404</span><h1>{S.notFound}</h1><p>Кажется, эта страница затерялась среди пространств.</p><Link className="button button--primary" to="/">{S.backHome}<ArrowRight size={16}/></Link></main>}
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import {
+  ArrowRight,
+  CalendarDays,
+  Clock3,
+  Plus,
+  AlertCircle,
+} from "lucide-react";
+import { S } from "../strings";
+import { bookingsApi, resourcesApi } from "../api/client";
+import { useToast } from "../context/useToast";
+import {
+  Button,
+  Field,
+  EmptyState,
+  Pagination,
+  Badge,
+  Modal,
+} from "../components/ui";
+const dateFmt = new Intl.DateTimeFormat(undefined, {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
+export function MyBookingsPage() {
+  const [data, setData] = useState(null),
+    [page, setPage] = useState(1),
+    [filter, setFilter] = useState("all"),
+    [busy, setBusy] = useState(true),
+    [error, setError] = useState(""),
+    [cancel, setCancel] = useState(null),
+    toast = useToast(),
+    load = () => {
+      setBusy(true);
+      bookingsApi
+        .list({ page })
+        .then(setData)
+        .catch((e) => setError(e.message))
+        .finally(() => setBusy(false));
+    };
+  useEffect(() => {
+    setBusy(true);
+    bookingsApi
+      .list({ page })
+      .then(setData)
+      .catch((e) => setError(e.message))
+      .finally(() => setBusy(false));
+  }, [page]);
+  const confirm = async () => {
+    try {
+      await bookingsApi.cancel(cancel.id);
+      toast.notify("Бронирование отменено");
+      setCancel(null);
+      load();
+    } catch (e) {
+      toast.notify(e.message, "error");
+      setCancel(null);
+    }
+  };
+  const tabs = [
+    ["all", "Все"],
+    ["pending", "Ожидают"],
+    ["confirmed", "Подтверждены"],
+    ["cancelled", "Отменены"],
+    ["completed", "Завершены"],
+  ];
+  return (
+    <main className="page-shell">
+      <div className="page-heading">
+        <div>
+          <span className="eyebrow">ВАШИ ПЛАНЫ</span>
+          <h1>{S.bookingsTitle}</h1>
+          <p>{S.bookingsLead}</p>
+        </div>
+        <Link className="button button--primary" to="/">
+          <Plus size={17} />
+          {S.book}
+        </Link>
+      </div>
+      <div className="tabs" role="tablist">
+        {tabs.map(([value, label]) => (
+          <button
+            role="tab"
+            aria-selected={filter === value}
+            className={filter === value ? "selected" : ""}
+            key={value}
+            onClick={() => {
+              setFilter(value);
+              setPage(1);
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {error ? (
+        <div className="alert alert--error">
+          {error}
+          <button onClick={load}>{S.retry}</button>
+        </div>
+      ) : busy ? (
+        <div className="booking-list">
+          <div className="booking-skeleton" />
+          <div className="booking-skeleton" />
+        </div>
+      ) : data?.results?.filter((b) => filter === "all" || b.status === filter)
+          .length ? (
+        <div className="booking-list">
+          {data.results
+            .filter((b) => filter === "all" || b.status === filter)
+            .map((b) => (
+              <article className="booking-card" key={b.id}>
+                <div className="booking-date">
+                  <CalendarDays size={20} />
+                  <span>{dateFmt.format(new Date(b.start))}</span>
+                </div>
+                <div className="booking-main">
+                  <Link to={`/resources/${b.resource}`}>
+                    <h3>Пространство №{b.resource}</h3>
+                  </Link>
+                  <p>
+                    <Clock3 size={15} />
+                    {dateFmt.format(new Date(b.start))} —{" "}
+                    {dateFmt.format(new Date(b.end))}
+                  </p>
+                  {b.comment && <p className="booking-comment">{b.comment}</p>}
+                </div>
+                <Badge status={b.status} />
+                {!["cancelled", "completed"].includes(b.status) && (
+                  <button
+                    className="button button--quiet cancel-button"
+                    onClick={() => setCancel(b)}
+                  >
+                    {S.cancel}
+                  </button>
+                )}
+              </article>
+            ))}
+        </div>
+      ) : (
+        <EmptyState
+          title={S.emptyBookings}
+          text={S.emptyBookingsText}
+          action={S.browse}
+        />
+      )}
+      <Pagination page={page} count={data?.count || 0} onChange={setPage} />
+      {cancel && (
+        <Modal
+          title={S.cancelTitle}
+          onClose={() => setCancel(null)}
+          onConfirm={confirm}
+        >
+          {S.cancelText}
+        </Modal>
+      )}
+    </main>
+  );
+}
+const blank = {
+  name: "",
+  description: "",
+  type: "",
+  capacity: 1,
+  price_per_slot: "0.00",
+  attributes: "{}",
+  open_time: "09:00",
+  close_time: "18:00",
+  slot_minutes: 60,
+  min_slots: 1,
+  max_slots: 4,
+  is_active: true,
+};
+export function ResourceFormPage() {
+  const { id } = useParams(),
+    nav = useNavigate(),
+    toast = useToast(),
+    [values, setValues] = useState(blank),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState("");
+  useEffect(() => {
+    if (id)
+      resourcesApi
+        .detail(id)
+        .then((r) =>
+          setValues({
+            ...r,
+            type: r.type,
+            attributes: JSON.stringify(r.attributes || {}, null, 2),
+          }),
+        )
+        .catch((e) => setError(e.message));
+  }, [id]);
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      const data = {
+        ...values,
+        type: Number(values.type),
+        capacity: Number(values.capacity),
+        price_per_slot: String(values.price_per_slot),
+        slot_minutes: Number(values.slot_minutes),
+        min_slots: Number(values.min_slots),
+        max_slots: Number(values.max_slots),
+        attributes: JSON.parse(values.attributes || "{}"),
+      };
+      id
+        ? await resourcesApi.update(id, data)
+        : await resourcesApi.create(data);
+      toast.notify(S.successResource);
+      nav("/");
+    } catch (err) {
+      setError(
+        err.message === "Unexpected end of JSON input"
+          ? "Проверьте формат JSON в поле характеристик."
+          : err.message,
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+  const field = (key, label, type = "text") => (
+    <Field label={label} error={error.fields?.[key]}>
+      <input
+        type={type}
+        value={values[key] ?? ""}
+        onChange={(e) => setValues({ ...values, [key]: e.target.value })}
+        required
+      />
+    </Field>
+  );
+  return (
+    <main className="page-shell form-page">
+      <Link to="/" className="back-link">
+        Назад к пространствам
+      </Link>
+      <div className="form-page-heading">
+        <span className="eyebrow">ДЛЯ ВЛАДЕЛЬЦЕВ</span>
+        <h1>{id ? S.editResource : S.createResource}</h1>
+        <p>Расскажите о пространстве — его увидят в каталоге.</p>
+      </div>
+      <form className="resource-form card" onSubmit={submit}>
+        <div className="form-row">
+          {field("name", S.resourceName)}
+          {field("type", S.resourceType, "number")}
+        </div>
+        <Field label={S.description}>
+          <textarea
+            rows="4"
+            value={values.description}
+            onChange={(e) =>
+              setValues({ ...values, description: e.target.value })
+            }
+          />
+        </Field>
+        <div className="form-row">
+          {field("capacity", S.capacityLabel, "number")}
+          {field("price_per_slot", S.price, "number")}
+        </div>
+        <div className="form-row">
+          {field("open_time", S.openTime, "time")}
+          {field("close_time", S.closeTime, "time")}
+        </div>
+        <div className="form-row">
+          {field("slot_minutes", S.slotMinutes, "number")}
+          {field("min_slots", S.minSlots, "number")}
+          {field("max_slots", S.maxSlots, "number")}
+        </div>
+        <Field label="Характеристики (JSON)">
+          <textarea
+            rows="3"
+            value={values.attributes}
+            onChange={(e) =>
+              setValues({ ...values, attributes: e.target.value })
+            }
+          />
+        </Field>
+        {error && (
+          <div className="alert alert--error">
+            <AlertCircle />
+            {error}
+          </div>
+        )}
+        <div className="form-bottom">
+          <span className="form-hint">
+            Укажите ID типа, созданного администратором.
+          </span>
+          <Button loading={busy}>
+            {S.save}
+            <ArrowRight size={17} />
+          </Button>
+        </div>
+      </form>
+    </main>
+  );
+}
+export function NotFoundPage() {
+  return (
+    <main className="not-found">
+      <span className="not-found-code">404</span>
+      <h1>{S.notFound}</h1>
+      <p>Кажется, эта страница затерялась среди пространств.</p>
+      <Link className="button button--primary" to="/">
+        {S.backHome}
+        <ArrowRight size={16} />
+      </Link>
+    </main>
+  );
+}

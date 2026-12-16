@@ -1,2 +1,2 @@
-import {createContext} from 'react'
-export const ToastContext=createContext(null)
+import { createContext } from "react";
+export const ToastContext = createContext(null);
