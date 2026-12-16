@@ -48,7 +48,7 @@ function AuthForm({ mode }) {
       setErrors({ email: "Введите корректный адрес почты" });
       return;
     }
-    if (values.password.length < 8) {
+    if (signup && values.password.length < 8) {
       setErrors({ password: "Пароль должен содержать не менее 8 символов" });
       return;
     }
@@ -111,6 +111,7 @@ function AuthForm({ mode }) {
               <input
                 type={show ? "text" : "password"}
                 autoComplete={signup ? "new-password" : "current-password"}
+                minLength={signup ? 8 : undefined}
                 value={values.password}
                 onChange={(e) => setValues({ ...values, password: e.target.value })}
                 required
