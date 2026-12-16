@@ -5,7 +5,15 @@ import { S } from "../strings";
 import { bookingsApi, resourcesApi } from "../api/client";
 import { useToast } from "../context/useToast";
 import { formatDateTime } from "../utils/format";
-import { Button, Field, EmptyState, Pagination, Badge, Modal } from "../components/ui";
+import {
+  Button,
+  Field,
+  EmptyState,
+  Pagination,
+  Badge,
+  Modal,
+  Skeleton,
+} from "../components/ui";
 export function MyBookingsPage() {
   const [data, setData] = useState(null),
     [page, setPage] = useState(1),
@@ -181,20 +189,44 @@ export function ResourceFormPage() {
     [values, setValues] = useState(blank),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
-    [fieldErrors, setFieldErrors] = useState({});
+    [fieldErrors, setFieldErrors] = useState({}),
+    [loading, setLoading] = useState(Boolean(id)),
+    [loadedId, setLoadedId] = useState(null),
+    [loadError, setLoadError] = useState(""),
+    [retryKey, setRetryKey] = useState(0);
   useEffect(() => {
-    if (id)
-      resourcesApi
-        .detail(id)
-        .then((r) =>
+    if (!id) {
+      setValues(blank);
+      setLoading(false);
+      setLoadedId(null);
+      setLoadError("");
+      return;
+    }
+    let active = true;
+    setLoading(true);
+    setLoadedId(null);
+    setLoadError("");
+    resourcesApi
+      .detail(id)
+      .then((r) => {
+        if (active)
           setValues({
             ...r,
             type: r.type,
             attributes: JSON.stringify(r.attributes || {}, null, 2),
-          }),
-        )
-        .catch((e) => setError(e.message));
-  }, [id]);
+          });
+        if (active) setLoadedId(id);
+      })
+      .catch((e) => {
+        if (active) setLoadError(e.message);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [id, retryKey]);
   const submit = async (e) => {
     e.preventDefault();
     let attributes;
@@ -239,6 +271,23 @@ export function ResourceFormPage() {
       />
     </Field>
   );
+  if (loading || (id && loadedId !== id && !loadError))
+    return (
+      <main className="page-shell form-page">
+        <Skeleton />
+      </main>
+    );
+  if (id && loadError)
+    return (
+      <main className="page-shell form-page">
+        <EmptyState
+          title="Не удалось загрузить пространство"
+          text={loadError}
+          action={S.retry}
+          onAction={() => setRetryKey((key) => key + 1)}
+        />
+      </main>
+    );
   return (
     <main className="page-shell form-page">
       <Link to="/" className="back-link">
