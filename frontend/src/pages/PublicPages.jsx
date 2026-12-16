@@ -322,11 +322,24 @@ export function ResourceDetailPage() {
     [error, setError] = useState(""),
     [values, setValues] = useState({ start: "", end: "", comment: "" });
   useEffect(() => {
+    let active = true;
+    setBusy(true);
+    setResource(null);
+    setError("");
     resourcesApi
       .detail(id)
-      .then(setResource)
-      .catch((e) => setError(e.message))
-      .finally(() => setBusy(false));
+      .then((result) => {
+        if (active) setResource(result);
+      })
+      .catch((e) => {
+        if (active) setError(e.message);
+      })
+      .finally(() => {
+        if (active) setBusy(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [id]);
   const submit = async (e) => {
     e.preventDefault();
