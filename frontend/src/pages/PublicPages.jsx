@@ -156,15 +156,17 @@ export function ResourcesPage() {
     [page, setPage] = useState(1),
     [data, setData] = useState(null),
     [busy, setBusy] = useState(true),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [retryKey, setRetryKey] = useState(0);
   useEffect(() => {
     setBusy(true);
+    setError("");
     resourcesApi
       .list({ page, ...(query ? { search: query } : {}) })
       .then(setData)
       .catch((e) => setError(e.message))
       .finally(() => setBusy(false));
-  }, [query, page]);
+  }, [query, page, retryKey]);
   useEffect(() => {
     const handleShortcut = (event) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
@@ -230,8 +232,7 @@ export function ResourcesPage() {
           </div>
           <button
             onClick={() => {
-              setError("");
-              setPage(page);
+              setRetryKey((key) => key + 1);
             }}
           >
             {S.retry}
