@@ -180,7 +180,8 @@ export function ResourceFormPage() {
     toast = useToast(),
     [values, setValues] = useState(blank),
     [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [fieldErrors, setFieldErrors] = useState({});
   useEffect(() => {
     if (id)
       resourcesApi
@@ -196,8 +197,17 @@ export function ResourceFormPage() {
   }, [id]);
   const submit = async (e) => {
     e.preventDefault();
+    let attributes;
+    try {
+      attributes = JSON.parse(values.attributes || "{}");
+    } catch {
+      setFieldErrors({ attributes: "Введите корректный JSON." });
+      setError("Проверьте формат характеристик.");
+      return;
+    }
     setBusy(true);
     setError("");
+    setFieldErrors({});
     try {
       const data = {
         ...values,
@@ -207,23 +217,20 @@ export function ResourceFormPage() {
         slot_minutes: Number(values.slot_minutes),
         min_slots: Number(values.min_slots),
         max_slots: Number(values.max_slots),
-        attributes: JSON.parse(values.attributes || "{}"),
+        attributes,
       };
       id ? await resourcesApi.update(id, data) : await resourcesApi.create(data);
       toast.notify(S.successResource);
       nav("/");
     } catch (err) {
-      setError(
-        err.message === "Unexpected end of JSON input"
-          ? "Проверьте формат JSON в поле характеристик."
-          : err.message,
-      );
+      setFieldErrors(err.fields || {});
+      setError(err.message);
     } finally {
       setBusy(false);
     }
   };
   const field = (key, label, type = "text") => (
-    <Field label={label} error={error.fields?.[key]}>
+    <Field label={label} error={fieldErrors[key]}>
       <input
         type={type}
         value={values[key] ?? ""}
@@ -267,7 +274,7 @@ export function ResourceFormPage() {
           {field("min_slots", S.minSlots, "number")}
           {field("max_slots", S.maxSlots, "number")}
         </div>
-        <Field label="Характеристики (JSON)">
+        <Field label="Характеристики (JSON)" error={fieldErrors.attributes}>
           <textarea
             rows="3"
             value={values.attributes}
