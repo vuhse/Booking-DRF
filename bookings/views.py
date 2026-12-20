@@ -13,6 +13,12 @@ class ResourceViewSet(ModelViewSet):
     queryset = Resource.objects.filter(is_active=True)
     serializer_class = ResourceSerializer
     permission_classes = [IsAuthenticatedOrReadOnly, ResourceCreator]
+    filterset_fields = {
+        'owner': ['exact'],
+        'type': ['exact'],
+        'capacity': ['exact', 'gte'],
+        'price_per_slot': ['exact', 'gte', 'lte'],
+    }
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
@@ -21,6 +27,13 @@ class ResourceViewSet(ModelViewSet):
 class BookingViewSet(ModelViewSet):
     serializer_class = BookingSerializer
     permission_classes = [IsAuthenticated, BookingCreator]
+    filterset_fields = {
+        'resource': ['exact'],
+        'user': ['exact'],
+        'status': ['exact'],
+        'start': ['gte', 'lte'],
+        'end': ['gte', 'lte'],
+    }
     http_method_names = ['get', 'post', 'patch', 'head', 'options']
 
     def get_queryset(self):
